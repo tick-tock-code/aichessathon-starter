@@ -1,0 +1,29 @@
+{
+  "experiment": "neural_safe_v4",
+  "decision": "NO-SHIP",
+  "default_unchanged": true,
+  "paired_games_completed_per_arm": 4,
+  "artifacts": {
+    "residual_dataset_full.npz": {"sha256": "78C1B3C85F47215D0552495C64761588C0572BBEDC4DCFE36437673CD37569FC", "rows": 23540},
+    "residual_dataset_full.manifest.json": {"sha256": "1B0580A75A1E3D84D7553219CEC47E87DDB6D892C42D958F293754769B6A9DFC"},
+    "heldout_metrics_full.json": {"sha256": "C91C2BD35F33752E36A2F4791871C522DEECE6610CA37981EBE0573585FDE38B"},
+    "critical13_1200_scored.json": {"sha256": "8D21FFE3D8DFF6E21D94EEF0B175EF034B9CFDAF7A81E94CF82CF39E24F7D100"},
+    "root_order_broad30_1200_scored.json": {"sha256": "49D5D42601CB741060AF5FADCDDCCF3A0020EF74CCAFBF72854BC4B91E3442BA"},
+    "root_order_broad30_runtime_cached2_raw.json": {"sha256": "FAF1FACCA1CE0C160F840FE346987E4FFB9ABF4F8502909AF685CD341732619E"},
+    "root_order50_critical13_scored.json": {"sha256": "B970E104931DC81F2D58112D0EC0D1F7AD659CA91A8F9F5BAA832C862F0F0C57", "bytes": 15232},
+    "root_order50_broad30_scored.json": {"sha256": "53F4B4EA0A860A58582F80001F1A6D28A3128832EA1A4D44CAE77B1F75266850", "bytes": 35099},
+    "root_order50_runtime_raw.json": {"sha256": "8903488FD255C27F40479CC8FD86A1F32E84CFD61BC57612A91A90C8DE04DED9", "bytes": 30926},
+    "weights/halfkp_safe_v4.npz": {"sha256": "08F6D3996F4C245E1786580BF3EF910B8BA2CB3E454686CAA61A039C1E9D2A52", "bytes": 10170655}
+  },
+  "code": [
+    "engine_neural_safe_v4.py",
+    "agent.py",
+    "tools/generate_neural_safe_v4.py",
+    "tools/train_neural_safe_v4.py",
+    "tools/evaluate_neural_safe_v4.py",
+    "tools/replay_neural_safe_v4.py",
+    "tests/test_neural_safe_v4.py"
+  ],
+  "quality_gates": {"unit_tests": "53 passed", "ruff": "passed", "mypy_strict": "passed"},
+  "known_limitation": "Only four valid paired games per arm; two longer attempts were invalidated by host suspension. Residual output saturation remains high."
+}

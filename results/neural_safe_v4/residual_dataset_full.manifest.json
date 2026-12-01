@@ -1,0 +1,34 @@
+{
+  "rows": 23540,
+  "split_counts": {
+    "0": 18678,
+    "2": 2385,
+    "1": 2477
+  },
+  "split_groups": {
+    "0": 5500,
+    "2": 676,
+    "1": 679
+  },
+  "distinct_groups": 6855,
+  "strata": {
+    "tactical": 6596,
+    "endgame": 909,
+    "forcing": 11521,
+    "ordinary": 955,
+    "search_leaf": 3559
+  },
+  "provenance": {
+    "pgn": 19981,
+    "search_leaf": 3559
+  },
+  "nodes": 2500,
+  "workers": 4,
+  "seed": 20260907,
+  "source_games": 40000,
+  "sampled_rows": 20000,
+  "search_leaf_rows": 4000,
+  "deduplicated_candidates": 23540,
+  "contains_fen": true,
+  "residual_definition": "stockfish_target_cp - handcrafted_cp"
+}

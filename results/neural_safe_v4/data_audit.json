@@ -1,0 +1,16 @@
+{
+  "dataset": "residual_dataset_full.npz",
+  "rows": 23540,
+  "source_games_scanned": 40000,
+  "sampled_rows": 20000,
+  "search_leaf_rows": 4000,
+  "unique_game_groups": 6855,
+  "split_rows": {"train": 18678, "validation": 2477, "test": 2385},
+  "split_groups": {"train": 5500, "validation": 679, "test": 676},
+  "stockfish_nodes_per_label": 2500,
+  "contains_fen": true,
+  "known_screen_positions_used_for_training": false,
+  "residual_definition": "stockfish_target_cp - handcrafted_cp",
+  "group_overlap_assertion": "passed",
+  "pilot_warning": "The 2,698-row 800-node pilot was retained for comparison only; expanded training uses this artifact."
+}

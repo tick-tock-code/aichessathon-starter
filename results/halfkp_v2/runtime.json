@@ -1,0 +1,642 @@
+[
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 8,
+    "elapsed_ms": 247.84309999085963,
+    "nodes": 1066,
+    "depth": 1
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 9,
+    "elapsed_ms": 95.40689998539165,
+    "nodes": 418,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 10,
+    "elapsed_ms": 177.16820002533495,
+    "nodes": 814,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 11,
+    "elapsed_ms": 200.53380000172183,
+    "nodes": 864,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 12,
+    "elapsed_ms": 249.44390001473948,
+    "nodes": 856,
+    "depth": 1
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 13,
+    "elapsed_ms": 247.1955000073649,
+    "nodes": 1004,
+    "depth": 1
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 14,
+    "elapsed_ms": 227.790399978403,
+    "nodes": 1145,
+    "depth": 3
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 15,
+    "elapsed_ms": 165.75280000688508,
+    "nodes": 731,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 16,
+    "elapsed_ms": 91.96190000511706,
+    "nodes": 500,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 17,
+    "elapsed_ms": 188.3504000143148,
+    "nodes": 1086,
+    "depth": 3
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 18,
+    "elapsed_ms": 247.46079999022186,
+    "nodes": 1366,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 19,
+    "elapsed_ms": 131.01989997085184,
+    "nodes": 706,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 20,
+    "elapsed_ms": 87.90710003813729,
+    "nodes": 552,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 21,
+    "elapsed_ms": 249.2350999964401,
+    "nodes": 1611,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 22,
+    "elapsed_ms": 248.76210000365973,
+    "nodes": 1143,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 23,
+    "elapsed_ms": 192.9107999894768,
+    "nodes": 945,
+    "depth": 3
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 24,
+    "elapsed_ms": 105.28159997193143,
+    "nodes": 562,
+    "depth": 3
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 25,
+    "elapsed_ms": 249.03060001088306,
+    "nodes": 1700,
+    "depth": 2
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 26,
+    "elapsed_ms": 144.2131000221707,
+    "nodes": 889,
+    "depth": 3
+  },
+  {
+    "variant": "control",
+    "round": 1,
+    "move_number": 27,
+    "elapsed_ms": 94.34449998661876,
+    "nodes": 520,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 8,
+    "elapsed_ms": 126.82639999547973,
+    "nodes": 1179,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 9,
+    "elapsed_ms": 247.8415000368841,
+    "nodes": 2371,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 10,
+    "elapsed_ms": 247.72349995328113,
+    "nodes": 2805,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 11,
+    "elapsed_ms": 248.06610000086948,
+    "nodes": 2555,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 12,
+    "elapsed_ms": 226.3395999907516,
+    "nodes": 1947,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 13,
+    "elapsed_ms": 95.13079997850582,
+    "nodes": 608,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 14,
+    "elapsed_ms": 135.66530001116917,
+    "nodes": 1337,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 15,
+    "elapsed_ms": 149.5903999893926,
+    "nodes": 1770,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 16,
+    "elapsed_ms": 146.3967000017874,
+    "nodes": 1623,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 17,
+    "elapsed_ms": 144.40220000687987,
+    "nodes": 1815,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 18,
+    "elapsed_ms": 247.718500031624,
+    "nodes": 2282,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 19,
+    "elapsed_ms": 249.64019999606535,
+    "nodes": 2934,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 20,
+    "elapsed_ms": 248.61730000702664,
+    "nodes": 3002,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 21,
+    "elapsed_ms": 241.16390000563115,
+    "nodes": 3157,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 22,
+    "elapsed_ms": 249.41600003512576,
+    "nodes": 2342,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 23,
+    "elapsed_ms": 104.97079999186099,
+    "nodes": 984,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 24,
+    "elapsed_ms": 159.64260004693642,
+    "nodes": 1738,
+    "depth": 5
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 25,
+    "elapsed_ms": 126.9419000018388,
+    "nodes": 1482,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 26,
+    "elapsed_ms": 115.22909998893738,
+    "nodes": 1319,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp",
+    "round": 1,
+    "move_number": 27,
+    "elapsed_ms": 83.486300020013,
+    "nodes": 941,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 8,
+    "elapsed_ms": 136.9645000086166,
+    "nodes": 1352,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 9,
+    "elapsed_ms": 131.6293000127189,
+    "nodes": 1132,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 10,
+    "elapsed_ms": 202.61819998268038,
+    "nodes": 2472,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 11,
+    "elapsed_ms": 227.97799995169044,
+    "nodes": 2658,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 12,
+    "elapsed_ms": 170.3161000041291,
+    "nodes": 1532,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 13,
+    "elapsed_ms": 163.08550001122057,
+    "nodes": 1634,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 14,
+    "elapsed_ms": 104.91140000522137,
+    "nodes": 1103,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 15,
+    "elapsed_ms": 182.78879998251796,
+    "nodes": 2266,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 16,
+    "elapsed_ms": 247.55899998126552,
+    "nodes": 2407,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 17,
+    "elapsed_ms": 149.37370002735406,
+    "nodes": 1851,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 18,
+    "elapsed_ms": 121.22169998474419,
+    "nodes": 1439,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 19,
+    "elapsed_ms": 247.7833000011742,
+    "nodes": 2847,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 20,
+    "elapsed_ms": 211.39280003262684,
+    "nodes": 2625,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 21,
+    "elapsed_ms": 193.54220002423972,
+    "nodes": 2721,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 22,
+    "elapsed_ms": 246.65310001000762,
+    "nodes": 2587,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 23,
+    "elapsed_ms": 114.58700004732236,
+    "nodes": 1117,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 24,
+    "elapsed_ms": 105.84879998350516,
+    "nodes": 1043,
+    "depth": 4
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 25,
+    "elapsed_ms": 209.20049998676404,
+    "nodes": 2333,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 26,
+    "elapsed_ms": 250.09099999442697,
+    "nodes": 3367,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2",
+    "round": 1,
+    "move_number": 27,
+    "elapsed_ms": 182.99359997035936,
+    "nodes": 1967,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 8,
+    "elapsed_ms": 137.73129996843636,
+    "nodes": 1447,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 9,
+    "elapsed_ms": 102.65920002711937,
+    "nodes": 1104,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 10,
+    "elapsed_ms": 205.7390999980271,
+    "nodes": 2613,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 11,
+    "elapsed_ms": 247.72480002138764,
+    "nodes": 2980,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 12,
+    "elapsed_ms": 210.85789997596294,
+    "nodes": 1500,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 13,
+    "elapsed_ms": 177.84750001737848,
+    "nodes": 1492,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 14,
+    "elapsed_ms": 108.92349999630824,
+    "nodes": 1059,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 15,
+    "elapsed_ms": 188.175399962347,
+    "nodes": 2187,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 16,
+    "elapsed_ms": 206.75209996988997,
+    "nodes": 2597,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 17,
+    "elapsed_ms": 166.60259995842353,
+    "nodes": 2207,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 18,
+    "elapsed_ms": 154.51540000503883,
+    "nodes": 2123,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 19,
+    "elapsed_ms": 248.0644999886863,
+    "nodes": 3156,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 20,
+    "elapsed_ms": 247.85629997495562,
+    "nodes": 2879,
+    "depth": 2
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 21,
+    "elapsed_ms": 243.419999955222,
+    "nodes": 3100,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 22,
+    "elapsed_ms": 230.21270002936944,
+    "nodes": 2400,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 23,
+    "elapsed_ms": 115.93819997506216,
+    "nodes": 1093,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 24,
+    "elapsed_ms": 220.9453000104986,
+    "nodes": 2247,
+    "depth": 4
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 25,
+    "elapsed_ms": 125.64670003484935,
+    "nodes": 1404,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 26,
+    "elapsed_ms": 249.43309999071062,
+    "nodes": 3315,
+    "depth": 3
+  },
+  {
+    "variant": "halfkp_v2_fixedmate",
+    "round": 1,
+    "move_number": 27,
+    "elapsed_ms": 187.3199000256136,
+    "nodes": 2155,
+    "depth": 3
+  }
+]

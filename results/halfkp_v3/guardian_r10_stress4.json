@@ -1,0 +1,30 @@
+[
+  {
+    "round": 10,
+    "move_number": 29,
+    "variant": "halfkp_v3_guardian",
+    "rated_move": "d3e4",
+    "stockfish_move": "d3e4",
+    "move": "d3e4",
+    "matches_rated": true,
+    "matches_stockfish": true,
+    "elapsed_ms": 1952,
+    "depth": 3,
+    "nodes": 1337,
+    "qnodes": 1384,
+    "best_move_changes": 1,
+    "maximum_score_swing": 645,
+    "critical_extension_used": false,
+    "critical_reasons": "",
+    "tactical_rejections": 0,
+    "tactical_liability": 100,
+    "stop_reason": "next_iteration_would_timeout",
+    "mate_risk": 0.49490395188331604,
+    "guardian_triggered": true,
+    "guardian_budget_ms": 1172,
+    "guardian_depth": 4,
+    "guardian_elapsed_ms": 1162,
+    "guardian_move": "d3e4",
+    "neural_move": "e2e4"
+  }
+]

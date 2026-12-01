@@ -1,0 +1,32 @@
+{
+  "rows": 5724,
+  "target_tail_100": 4120,
+  "target_tail_200": 3211,
+  "mate_rows": 200,
+  "checkpoints": {
+    "halfkp_full_gpu-best": {
+      "mae_cp": 244.7983856201172,
+      "sign_accuracy": 0.8170859538784067,
+      "error_ge_100": 3132,
+      "error_ge_200": 1942,
+      "mate_mae_cp": 812.1819458007812,
+      "mate_sign_accuracy": 0.925
+    },
+    "halfkp_v2_gpu-best": {
+      "mae_cp": 229.67807006835938,
+      "sign_accuracy": 0.8216282320055905,
+      "error_ge_100": 3065,
+      "error_ge_200": 1824,
+      "mate_mae_cp": 833.6696166992188,
+      "mate_sign_accuracy": 0.93
+    },
+    "halfkp_v2_fixedmate_gpu-best": {
+      "mae_cp": 228.42059326171875,
+      "sign_accuracy": 0.8209294199860238,
+      "error_ge_100": 3061,
+      "error_ge_200": 1846,
+      "mate_mae_cp": 843.88427734375,
+      "mate_sign_accuracy": 0.93
+    }
+  }
+}

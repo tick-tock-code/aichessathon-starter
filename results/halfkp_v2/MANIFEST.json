@@ -1,0 +1,92 @@
+{
+  "generated_utc": "2026-09-06T17:31:44.2670605Z",
+  "artifacts": [
+    {
+      "path": "fresh_fixed_nodes.npz",
+      "bytes": 2937909,
+      "sha256": "ECB3675DF58D9B51B8B885BDCCC5044469C4DA62333D28208AFB1A2B7F1C5BBB"
+    },
+    {
+      "path": "fresh_fixed_nodes.manifest.json",
+      "bytes": 371,
+      "sha256": "3754C172A926594ED43550A1C24D4553A74EC503E007D31689309300B03411D7"
+    },
+    {
+      "path": "halfkp_v2_gpu.pt",
+      "bytes": 42021025,
+      "sha256": "0EEF24A680545CB94F5309AC8222369A876CC922F81E67785B0C553EE0A97503"
+    },
+    {
+      "path": "halfkp_v2_gpu-best.pt",
+      "bytes": 42021095,
+      "sha256": "D07471ECA20BCBD64ACAF39AB8209BB82F54959D84C548A6AB0C48D1880AA501"
+    },
+    {
+      "path": "halfkp_v2_gpu.history.json",
+      "bytes": 7102,
+      "sha256": "5EF9F3389CB05D8EEB9C383A2908F3ABCE7D2FCF9956E395371CDD1EFE04051D"
+    },
+    {
+      "path": "halfkp_v2_fixedmate_gpu.pt",
+      "bytes": 42020269,
+      "sha256": "5147CBF45068C94A6547FCE75FFD234EC30781C8E9FFEA4362A3791B8B4E10FF"
+    },
+    {
+      "path": "halfkp_v2_fixedmate_gpu-best.pt",
+      "bytes": 42020339,
+      "sha256": "0A0A587D848E99C74B3B1EB40DF9428CFA3E323B0FC47A1F7589EFD7910B42CB"
+    },
+    {
+      "path": "halfkp_v2_fixedmate_gpu.history.json",
+      "bytes": 3560,
+      "sha256": "2D39F4FE68DE3105D01C6148D4824C98E28C7FB69C5DD31CAA3AD54D3C1EA720"
+    },
+    {
+      "path": "fresh_test_metrics.json",
+      "bytes": 885,
+      "sha256": "47E12932152F74CBF7C99755E89A5B09A558D314F4574B1AEB6D673ED2CCAB90"
+    },
+    {
+      "path": "critical_13.json",
+      "bytes": 21101,
+      "sha256": "199E6239CBD1ACA786AE8D1F781D755431F4E85124541214C393E7AE705EB56D"
+    },
+    {
+      "path": "critical_13_scored.json",
+      "bytes": 23587,
+      "sha256": "3CAE066C4AE1E8A7A355C2CBFED23543C2F9B9F4E290A5E5F88F2C0E4ED88ED8"
+    },
+    {
+      "path": "unbiased30.json",
+      "bytes": 48571,
+      "sha256": "CCDB8755C7061862FFE4F9EDDDC9D54034AC3A3493CECDBDC0DBF62ECE986816"
+    },
+    {
+      "path": "unbiased30_scored.json",
+      "bytes": 54360,
+      "sha256": "4457AEC2EF1A13516578C3B1140671C7845B3E2CD2A57CDAAFC22DF5812F38B8"
+    },
+    {
+      "path": "unbiased30_fixedmate.json",
+      "bytes": 49059,
+      "sha256": "1E8A66B0E5E311202FBE71F9DFCD294B6078C32C5C68F7866C80E348A79F6C26"
+    },
+    {
+      "path": "unbiased30_fixedmate_scored.json",
+      "bytes": 54845,
+      "sha256": "39A45DED2B2B269AD490C4C2C22985E4550CF3DEB281A95EA6ACEE0FB7403D73"
+    },
+    {
+      "path": "runtime.json",
+      "bytes": 12526,
+      "sha256": "071F27BD46D81B60DEBCFE990FBCE11BDFD0CA8D66E508C7D6E80739CC4E3FE5"
+    },
+    {
+      "path": "halfkp_v2_candidate.zip",
+      "bytes": 38015899,
+      "sha256": "02303EFC60180C5A44C74BC9B62DFE057A5D447DD58A74C91E9F3A4D050AD62D"
+    }
+  ],
+  "default_off": true,
+  "stockfish_shipped": false
+}

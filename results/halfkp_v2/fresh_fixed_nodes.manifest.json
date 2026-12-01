@@ -1,0 +1,21 @@
+{
+  "rows": 57063,
+  "split_counts": {
+    "0": 45856,
+    "1": 5483,
+    "2": 5724
+  },
+  "strata": {
+    "forcing": 26552,
+    "search_leaf": 7233,
+    "tactical": 19144,
+    "endgame": 1311,
+    "ordinary": 2823
+  },
+  "nodes": 2500,
+  "workers": 8,
+  "seed": 20260906,
+  "source_games": 30000,
+  "sampled_rows": 50000,
+  "search_leaf_rows": 8000
+}

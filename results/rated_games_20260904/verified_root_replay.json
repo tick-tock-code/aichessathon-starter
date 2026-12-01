@@ -1,0 +1,53 @@
+[
+  {
+    "round": 7,
+    "move_number": 16,
+    "budget_ms": 5000,
+    "rated_move": "d8d7",
+    "stockfish_move": "f6d5",
+    "move": "d8d7",
+    "matches_rated": true,
+    "matches_stockfish": false,
+    "elapsed_ms": 2965,
+    "depth": 3,
+    "nodes": 1337,
+    "best_move_changes": 2,
+    "stable_iterations": 0,
+    "root_bound_gap": 0,
+    "stop_reason": "next_iteration_would_timeout"
+  },
+  {
+    "round": 7,
+    "move_number": 16,
+    "budget_ms": 12000,
+    "rated_move": "d8d7",
+    "stockfish_move": "f6d5",
+    "move": "d8d7",
+    "matches_rated": true,
+    "matches_stockfish": false,
+    "elapsed_ms": 6807,
+    "depth": 4,
+    "nodes": 5074,
+    "best_move_changes": 2,
+    "stable_iterations": 1,
+    "root_bound_gap": 0,
+    "stop_reason": "next_iteration_would_timeout"
+  },
+  {
+    "round": 7,
+    "move_number": 16,
+    "budget_ms": 30000,
+    "rated_move": "d8d7",
+    "stockfish_move": "f6d5",
+    "move": "c8b8",
+    "matches_rated": false,
+    "matches_stockfish": false,
+    "elapsed_ms": 23621,
+    "depth": 5,
+    "nodes": 21645,
+    "best_move_changes": 3,
+    "stable_iterations": 0,
+    "root_bound_gap": 0,
+    "stop_reason": "next_iteration_would_timeout"
+  }
+]

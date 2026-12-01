@@ -1,0 +1,8 @@
+{
+  "selection_source": "validation split only",
+  "candidate_bounds_cp": [25, 50, 100],
+  "selection_objective": "hybrid_mae_cp + 0.75 * hybrid_tail_mae_cp_at_500",
+  "selected_bound_cp": 100,
+  "expanded_model_note": "B100 is the least saturated validation hybrid, but residual output remains too biased/extreme for safe search integration.",
+  "pilot_model_selection": "B50 objective winner before expanded retraining; not used as a ship decision."
+}

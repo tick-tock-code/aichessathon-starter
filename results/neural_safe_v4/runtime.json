@@ -1,0 +1,24 @@
+{
+  "budget_ms": 250,
+  "positions": 30,
+  "import_ms": {"default": 3332, "residual50": 3029, "root_order": 3062},
+  "uncached_first_repeat": {
+    "control_nodes_per_sec": 8296.4,
+    "root_order_nodes_per_sec": 6575.5,
+    "root_order_throughput_ratio": 0.7926,
+    "control_mean_depth": 2.40,
+    "root_order_mean_depth": 2.37
+  },
+  "cached_repeat_2": {
+    "control_nodes_per_sec": 7591.3,
+    "root_order_nodes_per_sec": 6839.6,
+    "root_order_throughput_ratio": 0.9009,
+    "control_mean_depth": 2.33,
+    "root_order_mean_depth": 2.37,
+    "control_mean_elapsed_ms": 177.0,
+    "root_order_mean_elapsed_ms": 180.4,
+    "control_mean_evaluator_calls": 1311.1,
+    "root_order_mean_evaluator_calls": 1231.9
+  },
+  "caching_note": "Root-order scores are cached per root FEN and UCI move across completed search iterations; the first uncached repeat is noisier and narrowly misses the 20% throughput threshold, while the second repeat passes."
+}

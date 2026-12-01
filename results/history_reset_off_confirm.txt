@@ -1,0 +1,6 @@
+
+long_aggressive profile
+long_aggressive game 1/2: white (checkmate)
+long_aggressive game 2/2: black (checkmate)
++2 =0 -0; score 100.0%
+Elo difference: unbounded; run more games or use a weaker reference.

@@ -1,0 +1,17 @@
+
+long_aggressive profile
+long_aggressive game 1/10: black (checkmate)
+long_aggressive game 2/10: white (checkmate)
+long_aggressive game 3/10: white (checkmate)
+long_aggressive game 4/10: draw (threefold_repetition)
+long_aggressive game 5/10: draw (threefold_repetition)
+long_aggressive game 6/10: white (checkmate)
+long_aggressive game 7/10: draw (threefold_repetition)
+long_aggressive game 8/10: black (checkmate)
+long_aggressive game 9/10: draw (threefold_repetition)
+long_aggressive game 10/10: white (checkmate)
+metrics per move (570 moves): aborted_depth=1.2, allocated_hard_ms=3228.5, allocated_soft_ms=2083.2, best_move_changes=1.1, challenger_verifications=0.0, cutoffs=1785.4, depth=5.2, elapsed_ms=2252.9, iterations_completed=5.2, iterations_started=5.4, last_iteration_ms=1186.1, next_iteration_skipped=0.8, nodes=6398.6, qnodes=8248.9, root_bound_gap=3853.7, root_capturing_moves=1.8, root_checking_moves=1.0, root_legal_moves=28.6, root_urgency=1.3, stable_iterations=2.2, tactical_cross_checks=1.6, tactical_liability=49.6, tactical_rejections=0.0, tt_hits=1196.0
+move sources: search=570
++2 =4 -4; score 40.0%
+Elo difference vs this Stockfish setting: -70
+Approximate 95% range: -389 to +150

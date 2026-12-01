@@ -1,0 +1,123 @@
+{
+  "split": 2,
+  "rows": 281,
+  "residual_parity_cp": {
+    "median_abs_cp": 0.24637603759765625,
+    "p99_abs_cp": 0.4965759217739105,
+    "max_abs_cp": 0.49959564208984375
+  },
+  "base": {
+    "mae_cp": 218.5338134765625,
+    "sign_accuracy": 0.7935943060498221,
+    "errors_ge_100": 174,
+    "errors_ge_200": 95,
+    "errors_ge_500": 24,
+    "worst_error_cp": 2785.0,
+    "tail_mae_cp": {
+      "100": 321.95977783203125,
+      "200": 469.4421081542969,
+      "500": 928.875
+    },
+    "saturation_rate": 0.0
+  },
+  "float_full_value": {
+    "mae_cp": 207.09307861328125,
+    "sign_accuracy": 0.8185053380782918,
+    "errors_ge_100": 170,
+    "errors_ge_200": 99,
+    "errors_ge_500": 19,
+    "worst_error_cp": 2676.68359375,
+    "tail_mae_cp": {
+      "100": 277.42913818359375,
+      "200": 409.13922119140625,
+      "500": 848.2079467773438
+    },
+    "saturation_rate": 0.0
+  },
+  "quantised_full_value": {
+    "mae_cp": 207.08897399902344,
+    "sign_accuracy": 0.8185053380782918,
+    "errors_ge_100": 170,
+    "errors_ge_200": 101,
+    "errors_ge_500": 19,
+    "worst_error_cp": 2677.0,
+    "tail_mae_cp": {
+      "100": 277.4195251464844,
+      "200": 409.1473693847656,
+      "500": 848.25
+    },
+    "saturation_rate": 0.0
+  },
+  "hybrids": {
+    "25": {
+      "mae_cp": 211.5266876220703,
+      "sign_accuracy": 0.8113879003558719,
+      "errors_ge_100": 175,
+      "errors_ge_200": 95,
+      "errors_ge_500": 21,
+      "worst_error_cp": 2760.0,
+      "tail_mae_cp": {
+        "100": 311.61492919921875,
+        "200": 455.4947509765625,
+        "500": 910.125
+      },
+      "saturation_rate": 1.0
+    },
+    "50": {
+      "mae_cp": 207.0391387939453,
+      "sign_accuracy": 0.8398576512455516,
+      "errors_ge_100": 165,
+      "errors_ge_200": 92,
+      "errors_ge_500": 20,
+      "worst_error_cp": 2735.0,
+      "tail_mae_cp": {
+        "100": 301.2701110839844,
+        "200": 441.54736328125,
+        "500": 891.375
+      },
+      "saturation_rate": 1.0
+    },
+    "100": {
+      "mae_cp": 206.3096160888672,
+      "sign_accuracy": 0.8220640569395018,
+      "errors_ge_100": 165,
+      "errors_ge_200": 98,
+      "errors_ge_500": 18,
+      "worst_error_cp": 2685.0,
+      "tail_mae_cp": {
+        "100": 280.5459899902344,
+        "200": 413.6526184082031,
+        "500": 853.875
+      },
+      "saturation_rate": 0.9822064056939501
+    }
+  },
+  "strata": {
+    "endgame": {
+      "rows": 12,
+      "base_mae_cp": 183.25,
+      "hybrid50_mae_cp": 208.25
+    },
+    "forcing": {
+      "rows": 149,
+      "base_mae_cp": 235.5570526123047,
+      "hybrid50_mae_cp": 227.15435791015625
+    },
+    "ordinary": {
+      "rows": 22,
+      "base_mae_cp": 168.5,
+      "hybrid50_mae_cp": 154.86363220214844
+    },
+    "search_leaf": {
+      "rows": 21,
+      "base_mae_cp": 288.8571472167969,
+      "hybrid50_mae_cp": 258.4761962890625
+    },
+    "tactical": {
+      "rows": 77,
+      "base_mae_cp": 186.20779418945312,
+      "hybrid50_mae_cp": 168.80519104003906
+    }
+  },
+  "mate_rows": 8
+}

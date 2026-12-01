@@ -1,0 +1,42 @@
+{
+  "rows": 199,
+  "split_counts": {
+    "0": 166,
+    "2": 21,
+    "1": 12
+  },
+  "split_groups": {
+    "0": 43,
+    "2": 7,
+    "1": 4
+  },
+  "distinct_groups": 54,
+  "strata": {
+    "search_leaf": 39,
+    "ordinary": 10,
+    "forcing": 84,
+    "tactical": 49,
+    "endgame": 17
+  },
+  "mate_classes": {
+    "1": 168,
+    "2": 27,
+    "0": 4
+  },
+  "mate_distances": {
+    "0": 168,
+    "1": 25,
+    "4": 1,
+    "2": 3,
+    "3": 1,
+    "5": 1
+  },
+  "nodes": 2500,
+  "workers": 2,
+  "seed": 20260906,
+  "mate_horizon": 12,
+  "source_games": 400,
+  "sampled_rows": 160,
+  "search_leaf_rows": 40,
+  "deduplicated_candidates": 199
+}
