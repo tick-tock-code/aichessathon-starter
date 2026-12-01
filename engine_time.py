@@ -76,6 +76,7 @@ class TimeBudget:
     hard_ms: int
     signals: RootSignals
     selectivity: SearchSelectivity
+    critical_hard_ms: int | None = None
 
 
 class TimeManager:
@@ -222,7 +223,16 @@ class TimeManager:
             selectivity = SearchSelectivity(3, 2, 2, 3, 2, 75, 85, 6)
         elif self.selectivity_override == "safe":
             selectivity = SearchSelectivity(4, 8, 1, 4, 2, 175, 180, 10)
-        return TimeBudget(soft, hard, signals, self._apply_selectivity_overrides(selectivity))
+        # This reserve is dormant unless the search itself detects instability.
+        # It remains bounded by the same clock reserve as the ordinary hard limit.
+        critical_hard = min(spendable, max(hard, int(soft * 2.40)))
+        return TimeBudget(
+            soft,
+            hard,
+            signals,
+            self._apply_selectivity_overrides(selectivity),
+            critical_hard,
+        )
 
     @staticmethod
     def should_stop_after_iteration(

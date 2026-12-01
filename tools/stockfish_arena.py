@@ -81,6 +81,9 @@ class MetricSummary:
                 "elapsed_ms",
                 "allocated_soft_ms",
                 "allocated_hard_ms",
+                "allocated_critical_hard_ms",
+                "critical_extension_used",
+                "maximum_score_swing",
                 "depth",
                 "nodes",
                 "qnodes",
@@ -241,9 +244,20 @@ def _set_selectivity_parameters(raw: str) -> None:
 
 def run_profile(arguments: argparse.Namespace, profile: str) -> ScoreSummary:
     os.environ["CHESSATHON_TIME_PROFILE"] = profile
+    os.environ["CHESSATHON_HALFKP"] = "1" if arguments.halfkp else "0"
+    os.environ["CHESSATHON_HALFKP_V3"] = "1" if arguments.halfkp_v3 else "0"
+    if arguments.halfkp_v3:
+        os.environ["CHESSATHON_HALFKP_V3_VARIANT"] = arguments.halfkp_v3
+    else:
+        os.environ.pop("CHESSATHON_HALFKP_V3_VARIANT", None)
+    if arguments.safe_v4:
+        os.environ["CHESSATHON_NEURAL_SAFE_V4"] = arguments.safe_v4
+    else:
+        os.environ.pop("CHESSATHON_NEURAL_SAFE_V4", None)
     os.environ["CHESSATHON_TIME_SCALE"] = str(arguments.time_scale)
     os.environ["CHESSATHON_SELECTIVITY"] = arguments.selectivity
     os.environ["CHESSATHON_TIME_MANAGER"] = arguments.time_manager
+    os.environ["CHESSATHON_CRITICAL_TIME"] = "1" if arguments.critical_time else "0"
     _set_selectivity_parameters(arguments.selectivity_params)
     if arguments.metrics_file is not None:
         os.environ["CHESSATHON_METRICS"] = "1"
@@ -251,6 +265,17 @@ def run_profile(arguments: argparse.Namespace, profile: str) -> ScoreSummary:
         os.environ.pop("CHESSATHON_METRICS", None)
     wins = draws = losses = 0
     metrics = MetricSummary()
+    start_fens = [arguments.start_fen]
+    if arguments.start_fens_file is not None:
+        start_fens = [
+            line.strip()
+            for line in arguments.start_fens_file.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        if not start_fens:
+            raise SystemExit("opening suite is empty")
+        for fen in start_fens:
+            chess.Board(fen)
     for game in range(arguments.games):
         plays_white = game % 2 == 0
         stockfish = StockfishAgent(
@@ -264,7 +289,7 @@ def run_profile(arguments: argparse.Namespace, profile: str) -> ScoreSummary:
             arguments.base_ms,
             arguments.increment_ms,
             arguments.ply_cap,
-            arguments.start_fen,
+            start_fens[(game // 2) % len(start_fens)],
         )
         for record in _metrics_from_stderr(ours.stderr_tail):
             record["profile"] = profile
@@ -310,9 +335,16 @@ def main() -> None:
     )
     parser.add_argument("--label")
     parser.add_argument("--time-manager", choices=("legacy", "guarded"), default="legacy")
+    parser.add_argument("--critical-time", action="store_true")
+    parser.add_argument("--halfkp", action="store_true")
+    parser.add_argument("--halfkp-v3", choices=("raw", "safety", "guardian"))
+    parser.add_argument(
+        "--safe-v4", choices=("residual25", "residual50", "residual100", "root_order")
+    )
     parser.add_argument("--selectivity-params", default="")
     parser.add_argument("--ply-cap", type=int, default=300)
     parser.add_argument("--start-fen", default=chess.STARTING_FEN)
+    parser.add_argument("--start-fens-file", type=Path)
     arguments = parser.parse_args()
     if not arguments.stockfish.is_file():
         raise SystemExit(f"Stockfish executable not found: {arguments.stockfish}")

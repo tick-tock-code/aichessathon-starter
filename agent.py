@@ -21,18 +21,88 @@ from engine_aux import (
     PositionHistory,
     SyzygyTablebases,
 )
+from engine_compact import CompactSearchEngine
 from engine_core import SearchEngine
 from engine_eval import evaluate_for_side_to_move_v2
 from engine_experimental import ImplicitSearch, PhaseExpertRouter, PuctSearch, SquareTokenPolicy
+from engine_halfkp import HalfKPNNUE
+from engine_halfkp_v3 import HalfKPV3
 from engine_neural import ONNXPolicy, SparseNNUE
+from engine_neural_safe_v4 import BoundedResidualHalfKP
 from engine_time import TimeManager
 
 SUPPORTED_MODES: Final = frozenset({"alphabeta", "mcts", "dag", "policy", "implicit", "moe"})
 requested_mode = os.environ.get("CHESSATHON_ENGINE", "alphabeta").strip().lower()
 ENGINE_MODE: Final = requested_mode if requested_mode in SUPPORTED_MODES else "alphabeta"
+SEARCH_BACKEND: Final = os.environ.get("CHESSATHON_SEARCH_BACKEND", "classic").strip().lower()
 
 # Import happens once per game inside the separate 90-second initialisation budget.
 NNUE = SparseNNUE.from_shipped_weights()
+_SAFE_V4_MODE: Final = os.environ.get("CHESSATHON_NEURAL_SAFE_V4", "").strip().lower()
+_SAFE_V4_REQUESTED: Final = _SAFE_V4_MODE in {
+    "residual25",
+    "residual50",
+    "residual100",
+    "root_order",
+}
+_HALFKP_V3_REQUESTED: Final = os.environ.get("CHESSATHON_HALFKP_V3", "0") == "1"
+# A weighted diagnostic process retains only its selected network.
+HALFKP = (
+    HalfKPNNUE.from_shipped_weights()
+    if not _HALFKP_V3_REQUESTED and not _SAFE_V4_REQUESTED
+    else HalfKPNNUE()
+)
+_HALFKP_V2_REQUESTED: Final = (
+    os.environ.get("CHESSATHON_HALFKP_V2", "0") == "1"
+    and not _HALFKP_V3_REQUESTED
+    and not _SAFE_V4_REQUESTED
+)
+# V2 is a diagnostic candidate.  Avoid its file read and ~20 MB resident weight
+# set on the production path when the explicit experiment flag is absent.
+HALFKP_V2 = (
+    HalfKPNNUE.from_shipped_weights("weights/halfkp_v2.npz")
+    if _HALFKP_V2_REQUESTED
+    else HalfKPNNUE()
+)
+USE_HALFKP: Final = os.environ.get("CHESSATHON_HALFKP", "0") == "1" and HALFKP.enabled
+USE_HALFKP_V2: Final = _HALFKP_V2_REQUESTED and HALFKP_V2.enabled
+HALFKP_V3 = HalfKPV3.from_shipped_weights() if _HALFKP_V3_REQUESTED else HalfKPV3()
+_SAFE_V4_BOUND: Final = {
+    "residual25": 25,
+    "residual50": 50,
+    "residual100": 100,
+    "root_order": 50,
+}.get(_SAFE_V4_MODE, 0)
+SAFE_V4 = (
+    BoundedResidualHalfKP.from_shipped_weights(bound_cp=_SAFE_V4_BOUND)
+    if _SAFE_V4_REQUESTED
+    else BoundedResidualHalfKP()
+)
+requested_v3_variant = os.environ.get("CHESSATHON_HALFKP_V3_VARIANT", "raw").strip().lower()
+_HALFKP_V3_VARIANT: Final = (
+    requested_v3_variant if requested_v3_variant in {"raw", "safety", "guardian"} else "raw"
+)
+if _HALFKP_V3_VARIANT != "safety":
+    HALFKP_V3.safety_lambda = 0.0
+USE_HALFKP_V3: Final = _HALFKP_V3_REQUESTED and HALFKP_V3.enabled
+USE_SAFE_V4: Final = (
+    _SAFE_V4_MODE
+    in {
+        "residual25",
+        "residual50",
+        "residual100",
+        "root_order",
+    }
+    and SAFE_V4.enabled
+)
+USE_COMPACT: Final = (
+    SEARCH_BACKEND == "compact"
+    and not NNUE.enabled
+    and not USE_HALFKP
+    and not USE_HALFKP_V2
+    and not USE_HALFKP_V3
+    and not USE_SAFE_V4
+)
 POLICY = ONNXPolicy()
 BOOK = PolyglotBook()
 TABLEBASES = SyzygyTablebases()
@@ -40,7 +110,9 @@ PGN_TABLEBASES = PgnEndgameTablebase()
 HISTORY = PositionHistory()
 # The frozen qualifier environment suspends our process while the opponent thinks,
 # so background pondering cannot make progress and only adds resume-time contention.
-PONDER = PonderController(enabled=os.environ.get("CHESSATHON_PONDER", "0") == "1")
+PONDER = PonderController(
+    enabled=os.environ.get("CHESSATHON_PONDER", "0") == "1" and not USE_COMPACT
+)
 TIME_MANAGER = TimeManager(
     os.environ.get("CHESSATHON_TIME_PROFILE", "long_aggressive").strip().lower()
 )
@@ -71,6 +143,7 @@ def _emit_metrics(time_left_ms: int, source: str, board: chess.Board, move: ches
     stats = SEARCH.stats
     payload = {
         "profile": TIME_MANAGER.profile,
+        "search_backend": "compact" if USE_COMPACT else "classic",
         "time_scale": TIME_MANAGER.time_scale,
         "selectivity": TIME_MANAGER.selectivity_override,
         "time_manager": SEARCH.time_manager_mode,
@@ -81,6 +154,12 @@ def _emit_metrics(time_left_ms: int, source: str, board: chess.Board, move: ches
         "elapsed_ms": stats.elapsed_ms if source == "search" else 0,
         "allocated_soft_ms": stats.allocated_soft_ms if source == "search" else 0,
         "allocated_hard_ms": stats.allocated_hard_ms if source == "search" else 0,
+        "allocated_critical_hard_ms": (
+            stats.allocated_critical_hard_ms if source == "search" else 0
+        ),
+        "critical_extension_used": stats.critical_extension_used if source == "search" else False,
+        "critical_reasons": stats.critical_reasons if source == "search" else "",
+        "maximum_score_swing": stats.maximum_score_swing if source == "search" else 0,
         "depth": stats.completed_depth if source == "search" else 0,
         "nodes": stats.nodes if source == "search" else 0,
         "qnodes": stats.qnodes if source == "search" else 0,
@@ -110,15 +189,40 @@ def _emit_metrics(time_left_ms: int, source: str, board: chess.Board, move: ches
     print("CHESSATHON_METRIC " + json.dumps(payload, separators=(",", ":"), sort_keys=True))
 
 
-SEARCH = SearchEngine(
-    evaluator=_nnue_side_to_move if NNUE.enabled else evaluate_for_side_to_move_v2,
-    policy=POLICY.score_moves if POLICY.enabled else None,
-    policy_max_ply=0,
-    time_manager=TIME_MANAGER,
-    verify_root_scores=os.environ.get("CHESSATHON_VERIFY_ROOT") == "1",
-    tactical_root_verification=os.environ.get("CHESSATHON_TACTICAL_VERIFY", "1") != "0",
-    time_manager_mode=os.environ.get("CHESSATHON_TIME_MANAGER", "guarded"),
-)
+if USE_COMPACT:
+    SEARCH: SearchEngine | CompactSearchEngine = CompactSearchEngine(
+        time_manager=TIME_MANAGER,
+        time_manager_mode=os.environ.get("CHESSATHON_TIME_MANAGER", "guarded"),
+    )
+else:
+    SEARCH = SearchEngine(
+        evaluator=(
+            SAFE_V4
+            if USE_SAFE_V4 and _SAFE_V4_MODE != "root_order"
+            else evaluate_for_side_to_move_v2
+            if USE_SAFE_V4 and _SAFE_V4_MODE == "root_order"
+            else HALFKP_V3
+            if USE_HALFKP_V3
+            else HALFKP_V2
+            if USE_HALFKP_V2
+            else HALFKP
+            if USE_HALFKP
+            else (_nnue_side_to_move if NNUE.enabled else evaluate_for_side_to_move_v2)
+        ),
+        policy=(
+            SAFE_V4.rank_root_moves
+            if USE_SAFE_V4 and _SAFE_V4_MODE == "root_order"
+            else POLICY.score_moves
+            if POLICY.enabled
+            else None
+        ),
+        policy_max_ply=0,
+        time_manager=TIME_MANAGER,
+        verify_root_scores=os.environ.get("CHESSATHON_VERIFY_ROOT") == "1",
+        tactical_root_verification=os.environ.get("CHESSATHON_TACTICAL_VERIFY", "1") != "0",
+        time_manager_mode=os.environ.get("CHESSATHON_TIME_MANAGER", "guarded"),
+        critical_time_extension=os.environ.get("CHESSATHON_CRITICAL_TIME", "0") == "1",
+    )
 TOKEN_POLICY = SquareTokenPolicy()
 EXPERTS = PhaseExpertRouter()
 MCTS = PuctSearch(policy=TOKEN_POLICY.scores, value=EXPERTS.evaluate)
@@ -136,7 +240,19 @@ def _ponder_worker(predicted_fen: str, stop: Event) -> SearchEngine | None:
     if search is None:
         search = SearchEngine(
             table_limit=30_000,
-            evaluator=_nnue_side_to_move if NNUE.enabled else None,
+            evaluator=(
+                SAFE_V4.fork()
+                if USE_SAFE_V4 and _SAFE_V4_MODE != "root_order"
+                else evaluate_for_side_to_move_v2
+                if USE_SAFE_V4 and _SAFE_V4_MODE == "root_order"
+                else HALFKP_V3.fork()
+                if USE_HALFKP_V3
+                else HALFKP_V2.fork()
+                if USE_HALFKP_V2
+                else HALFKP.fork()
+                if USE_HALFKP
+                else (_nnue_side_to_move if NNUE.enabled else None)
+            ),
             time_manager=TIME_MANAGER,
             time_manager_mode=SEARCH.time_manager_mode,
         )
@@ -199,7 +315,42 @@ def _experimental_move(board: chess.Board, time_left_ms: int) -> chess.Move:
         return TOKEN_POLICY.choose(board, budget)
     if ENGINE_MODE == "implicit":
         return IMPLICIT.choose(board, budget)
+    if USE_HALFKP_V3 and _HALFKP_V3_VARIANT == "guardian":
+        return _v3_guardian_move(board, time_left_ms)
     return SEARCH.choose_move(board, time_left_ms)
+
+
+def _v3_guardian_move(board: chess.Board, time_left_ms: int) -> chess.Move:
+    """Use neural search except at roots carrying a strong tactical-risk signal."""
+    if not isinstance(SEARCH, SearchEngine):
+        return SEARCH.choose_move(board, time_left_ms)
+    # The evaluator stack may still describe our previous turn.  Rebuild the
+    # root before consulting the auxiliary head as a pre-search trigger.
+    HALFKP_V3.start(board)
+    _score, probabilities = HALFKP_V3.evaluate(board)
+    signals = TimeManager.root_signals(board)
+    triggered = float(probabilities[0]) >= 0.40 or signals.urgency >= 4
+    if not triggered:
+        return SEARCH.choose_move(board, time_left_ms)
+
+    total_ms = TIME_MANAGER.initial_budget(board, time_left_ms).hard_ms
+    guardian_ms = min(1_500, max(800, round(total_ms * 0.35)))
+    if guardian_ms >= total_ms - 100:
+        return SEARCH.choose_move(board, time_left_ms)
+    neural_move = SEARCH.choose_move(
+        board, time_left_ms, move_time_ms=max(100, total_ms - guardian_ms)
+    )
+    guardian = SearchEngine(
+        evaluator=evaluate_for_side_to_move_v2,
+        time_manager=TIME_MANAGER,
+        time_manager_mode="legacy",
+        tactical_root_verification=False,
+    )
+    checked_move = guardian.choose_move(board, time_left_ms, move_time_ms=guardian_ms, max_depth=8)
+    # Depth one or two was empirically unsafe: on the R10 failure it preferred
+    # a move allowing mate in one.  Only a completed depth-three opinion may
+    # overrule the neural principal variation.
+    return checked_move if guardian.stats.completed_depth >= 3 else neural_move
 
 
 def get_move(fen: str, time_left_ms: int) -> str:
@@ -221,7 +372,7 @@ def get_move(fen: str, time_left_ms: int) -> str:
     source = "search"
     if ponder_stopped:
         pondered = PONDER.take(board.fen())
-        if isinstance(pondered, SearchEngine):
+        if isinstance(pondered, SearchEngine) and isinstance(SEARCH, SearchEngine):
             SEARCH.absorb_pondered_search(pondered)
             PONDER_SEARCHES.clear()
     if move is None:

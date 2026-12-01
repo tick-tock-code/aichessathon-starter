@@ -23,6 +23,7 @@ from engine_experimental import (
     SquareTokenPolicy,
     encode_square_tokens,
 )
+from engine_halfkp import HALFKP_FEATURES, HalfKPFeatureTransformer, encode_halfkp
 from engine_neural import FEATURE_COUNT, SparseNNUE
 
 
@@ -50,6 +51,43 @@ class CoreSearchTests(unittest.TestCase):
         self.assertEqual(engine.stats.allocated_soft_ms, 50)
         self.assertEqual(engine.stats.allocated_hard_ms, 50)
         self.assertGreaterEqual(engine.stats.completed_depth, 1)
+
+    def test_incremental_evaluator_stack_tracks_search_board(self) -> None:
+        class TrackingEvaluator:
+            def __init__(self) -> None:
+                self.positions: list[str] = []
+                self.calls = 0
+
+            def start(self, board: chess.Board) -> None:
+                self.positions = [board.fen()]
+
+            def push(self, board: chess.Board, move: chess.Move) -> None:
+                child = board.copy(stack=False)
+                child.push(move)
+                self.positions.append(child.fen())
+
+            def pop(self) -> None:
+                self.positions.pop()
+
+            def __call__(self, board: chess.Board) -> int:
+                self.calls += 1
+                self.assert_synchronised(board)
+                return 0
+
+            def assert_synchronised(self, board: chess.Board) -> None:
+                if not self.positions or self.positions[-1] != board.fen():
+                    raise AssertionError("incremental evaluator diverged from search board")
+
+        board = chess.Board()
+        original = board.fen()
+        evaluator = TrackingEvaluator()
+        move = SearchEngine(evaluator=evaluator).choose_move(
+            board, 1_000, max_depth=4, move_time_ms=100
+        )
+        self.assertIn(move, board.legal_moves)
+        self.assertEqual(board.fen(), original)
+        self.assertEqual(len(evaluator.positions), 1)
+        self.assertGreater(evaluator.calls, 0)
 
     def test_guard_predicts_when_another_depth_cannot_finish(self) -> None:
         self.assertFalse(SearchEngine._can_finish_next_iteration(900, 1_000, 100))
@@ -94,6 +132,46 @@ class CoreSearchTests(unittest.TestCase):
 
 
 class OptionalComponentTests(unittest.TestCase):
+    def test_halfkp_incremental_updates_match_rebuilds(self) -> None:
+        hidden = 8
+        weights = (
+            np.arange(HALFKP_FEATURES * hidden, dtype=np.int32).reshape(-1, hidden) % 11 - 5
+        ).astype(np.int16)
+        transformer = HalfKPFeatureTransformer(weights, np.arange(hidden, dtype=np.int32))
+        board = chess.Board()
+        accumulator = transformer.accumulator(board)
+        for ply in range(40):
+            legal = list(board.legal_moves)
+            if not legal:
+                break
+            move = legal[(ply * 13 + 5) % len(legal)]
+            accumulator = transformer.apply_move(accumulator, board, move)
+            board.push(move)
+            rebuilt = transformer.accumulator(board)
+            np.testing.assert_array_equal(accumulator.activations, rebuilt.activations)
+
+    def test_halfkp_encoding_has_two_padded_perspectives(self) -> None:
+        encoded = encode_halfkp(chess.Board())
+        self.assertEqual(encoded.shape, (2, 30))
+        self.assertEqual(encoded.dtype, np.uint16)
+        self.assertEqual(int((encoded[0] < HALFKP_FEATURES).sum()), 30)
+
+    def test_shipped_halfkp_incremental_predictions_match_rebuilds(self) -> None:
+        model = agent.HALFKP
+        self.assertTrue(model.enabled)
+        board = chess.Board()
+        model.start(board)
+        for ply in range(24):
+            legal = list(board.legal_moves)
+            if not legal:
+                break
+            move = legal[(ply * 11 + 7) % len(legal)]
+            model.push(board, move)
+            board.push(move)
+            rebuilt = model.fork()
+            rebuilt.start(board)
+            self.assertEqual(model(board), rebuilt(board))
+
     def test_position_history_does_not_double_count_same_call(self) -> None:
         board = chess.Board()
         history = PositionHistory()

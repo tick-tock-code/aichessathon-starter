@@ -48,6 +48,9 @@ class TimeManagerTests(unittest.TestCase):
         self.assertGreaterEqual(budget.soft_ms, TimeManager.minimum_ms)
         self.assertLess(budget.hard_ms, 1_000)
         self.assertGreaterEqual(budget.hard_ms, budget.soft_ms)
+        self.assertIsNotNone(budget.critical_hard_ms)
+        self.assertGreaterEqual(budget.critical_hard_ms or 0, budget.hard_ms)
+        self.assertLess(budget.critical_hard_ms or 1_000, 1_000)
 
     def test_stable_root_can_stop_at_soft_deadline(self) -> None:
         budget = TimeManager().initial_budget(chess.Board(), 20_000)

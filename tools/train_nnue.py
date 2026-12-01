@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from engine_eval import evaluate_white  # noqa: E402
 from engine_neural import DEFAULT_HIDDEN_SIZE, FEATURE_COUNT  # noqa: E402
 
 MAX_PIECES = 32
@@ -107,13 +108,25 @@ def train_model(
     epochs: int,
     batch_size: int,
     seed: int,
+    paired_rows: bool = False,
 ) -> OutcomeNNUE:
     torch.manual_seed(seed)
-    indices = np.arange(len(labels))
     rng = np.random.default_rng(seed)
-    rng.shuffle(indices)
-    split = max(1, int(len(indices) * 0.9))
-    train_indices, validation_indices = indices[:split], indices[split:]
+    if paired_rows and len(labels) % 2 == 0:
+        groups = np.arange(len(labels) // 2)
+        rng.shuffle(groups)
+        split = max(1, int(len(groups) * 0.9))
+        train_indices = np.stack(
+            (groups[:split] * 2, groups[:split] * 2 + 1), axis=1
+        ).reshape(-1)
+        validation_indices = np.stack(
+            (groups[split:] * 2, groups[split:] * 2 + 1), axis=1
+        ).reshape(-1)
+    else:
+        indices = np.arange(len(labels))
+        rng.shuffle(indices)
+        split = max(1, int(len(indices) * 0.9))
+        train_indices, validation_indices = indices[:split], indices[split:]
     train_data = TensorDataset(
         torch.from_numpy(features[train_indices]), torch.from_numpy(labels[train_indices])
     )
@@ -146,7 +159,7 @@ def train_model(
     return model
 
 
-def export_quantised(model: OutcomeNNUE, output_path: Path) -> None:
+def export_quantised(model: OutcomeNNUE, output_path: Path, *, residual: bool = False) -> None:
     """Export the integer arrays consumed by :class:`engine_neural.SparseNNUE`."""
     activation_scale = 64.0
     output_scale = 256
@@ -171,12 +184,28 @@ def export_quantised(model: OutcomeNNUE, output_path: Path) -> None:
         output_weights=output_weights,
         output_bias=output_bias,
         output_scale=np.asarray(output_scale, dtype=np.int32),
+        residual=np.asarray(int(residual), dtype=np.int8),
     )
+
+
+def _board_from_features(features: np.ndarray) -> chess.Board:
+    board = chess.Board.empty()
+    for raw_feature in features:
+        feature = int(raw_feature)
+        if feature >= FEATURE_COUNT:
+            continue
+        plane, square = divmod(feature, 64)
+        piece_type = plane % 6 + 1
+        color = chess.WHITE if plane >= 6 else chess.BLACK
+        board.set_piece_at(square, chess.Piece(piece_type, color))
+    return board
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train and export a compact NNUE candidate")
-    parser.add_argument("--pgn", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--pgn", type=Path)
+    source.add_argument("--dataset", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-games", type=int, default=50_000)
     parser.add_argument("--hidden-size", type=int, default=DEFAULT_HIDDEN_SIZE)
@@ -184,15 +213,37 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=512)
     parser.add_argument("--outcome-scale", type=float, default=350.0)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--residual", action="store_true")
     arguments = parser.parse_args()
-    if not arguments.pgn.is_file():
-        raise SystemExit(f"PGN not found: {arguments.pgn}")
     if arguments.max_games <= 0 or arguments.hidden_size <= 0:
         raise SystemExit("max-games and hidden-size must be positive")
-    features, labels = sample_outcome_positions(
-        arguments.pgn, arguments.max_games, arguments.seed, arguments.outcome_scale
-    )
-    print(f"sampled {len(labels)} positions from {arguments.pgn.name}")
+    if arguments.dataset is not None:
+        if not arguments.dataset.is_file():
+            raise SystemExit(f"dataset not found: {arguments.dataset}")
+        with np.load(arguments.dataset, allow_pickle=False) as data:
+            features = np.asarray(data["features"], dtype=np.int64)
+            labels = np.asarray(data["labels"], dtype=np.float32)
+        if features.ndim != 2 or features.shape[1] != MAX_PIECES or len(features) != len(labels):
+            raise SystemExit("dataset must contain compatible features and labels arrays")
+        print(f"loaded {len(labels)} labelled positions from {arguments.dataset.name}")
+        if arguments.residual:
+            hand_scores = np.asarray(
+                [evaluate_white(_board_from_features(row)) for row in features],
+                dtype=np.float32,
+            )
+            labels = labels - hand_scores
+            print(
+                "training residual targets: "
+                f"hand_mae={float(np.mean(np.abs(labels))):.1f}cp"
+            )
+    else:
+        assert arguments.pgn is not None
+        if not arguments.pgn.is_file():
+            raise SystemExit(f"PGN not found: {arguments.pgn}")
+        features, labels = sample_outcome_positions(
+            arguments.pgn, arguments.max_games, arguments.seed, arguments.outcome_scale
+        )
+        print(f"sampled {len(labels)} positions from {arguments.pgn.name}")
     model = train_model(
         features,
         labels,
@@ -200,8 +251,9 @@ def main() -> None:
         arguments.epochs,
         arguments.batch_size,
         arguments.seed,
+        paired_rows=arguments.dataset is not None,
     )
-    export_quantised(model, arguments.output)
+    export_quantised(model, arguments.output, residual=arguments.residual)
     print(f"wrote {arguments.output} ({arguments.output.stat().st_size:,} bytes)")
 
 

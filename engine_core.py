@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from time import perf_counter
-from typing import Final, cast
+from typing import Final, Protocol, cast, runtime_checkable
 
 import chess
 
@@ -24,6 +24,19 @@ type PositionKey = tuple[object, ...]
 type Evaluator = Callable[[chess.Board], int]
 type PolicyScorer = Callable[[chess.Board, list[chess.Move]], Mapping[chess.Move, float]]
 type CancelCheck = Callable[[], bool]
+
+
+@runtime_checkable
+class IncrementalEvaluator(Protocol):
+    """Evaluator whose state follows the mutable search board."""
+
+    def __call__(self, board: chess.Board) -> int: ...
+
+    def start(self, board: chess.Board) -> None: ...
+
+    def push(self, board: chess.Board, move: chess.Move) -> None: ...
+
+    def pop(self) -> None: ...
 
 
 class SearchTimeout(Exception):
@@ -52,6 +65,10 @@ class SearchStats:
     elapsed_ms: int = 0
     allocated_soft_ms: int = 0
     allocated_hard_ms: int = 0
+    allocated_critical_hard_ms: int = 0
+    critical_extension_used: bool = False
+    critical_reasons: str = ""
+    maximum_score_swing: int = 0
     root_second_score: int = -INF
     root_best_score: int = -INF
     stable_iterations: int = 0
@@ -136,9 +153,15 @@ class SearchEngine:
         verify_root_scores: bool = False,
         tactical_root_verification: bool = True,
         time_manager_mode: str = "legacy",
+        critical_time_extension: bool = False,
     ) -> None:
         self.table_limit = table_limit
         self.evaluator = evaluator or evaluate_for_side_to_move
+        self._incremental_evaluator = (
+            self.evaluator
+            if isinstance(self.evaluator, IncrementalEvaluator)
+            else None
+        )
         self.policy = policy
         self.policy_max_ply = max(0, policy_max_ply)
         self.time_manager = time_manager or TimeManager()
@@ -147,6 +170,7 @@ class SearchEngine:
         self.time_manager_mode = (
             time_manager_mode if time_manager_mode in {"legacy", "guarded"} else "legacy"
         )
+        self.critical_time_extension = critical_time_extension
         self.tt: dict[PositionKey, TTEntry] = {}
         self.killers: list[list[chess.Move | None]] = [[None, None] for _ in range(MAX_PLY)]
         self.history: dict[tuple[bool, int, int], int] = {}
@@ -175,6 +199,8 @@ class SearchEngine:
         if not legal_moves:
             raise ValueError("choose_move requires a position with at least one legal move")
         fallback = legal_moves[0]
+        if self._incremental_evaluator is not None:
+            self._incremental_evaluator.start(board)
         self.stats = SearchStats()
         self._cancel = cancel
         start = perf_counter()
@@ -188,6 +214,7 @@ class SearchEngine:
                 allocation,
                 automatic_budget.signals,
                 automatic_budget.selectivity,
+                allocation,
             )
         self._selectivity = budget.selectivity
         self._deadline = start + budget.soft_ms / 1_000.0
@@ -198,6 +225,12 @@ class SearchEngine:
         self._hard_deadline = self._move_deadline - verifier_reserve_ms / 1_000.0
         self.stats.allocated_soft_ms = budget.soft_ms
         self.stats.allocated_hard_ms = budget.hard_ms
+        critical_hard_ms = max(budget.hard_ms, budget.critical_hard_ms or budget.hard_ms)
+        critical_move_deadline = start + critical_hard_ms / 1_000.0
+        critical_hard_deadline = (
+            critical_move_deadline - verifier_reserve_ms / 1_000.0
+        )
+        self.stats.allocated_critical_hard_ms = critical_hard_ms
         self.stats.root_urgency = budget.signals.urgency
         self.stats.root_legal_moves = budget.signals.legal_moves
         self.stats.root_checking_moves = budget.signals.checking_moves
@@ -205,18 +238,28 @@ class SearchEngine:
 
         best_move = fallback
         best_score = -INF
+        previous_score: int | None = None
         previous_move: chess.Move | None = None
         recent_distinct_moves: list[chess.Move] = []
         stable_iterations = 0
         last_iteration_ms = 0
         aspiration = 45
+        extension_reasons: set[str] = set()
+        if self.critical_time_extension and budget.signals.urgency >= 4:
+            extension_reasons.add("forcing_root")
+            self._hard_deadline = critical_hard_deadline
+            self._move_deadline = critical_move_deadline
+            self.stats.critical_extension_used = True
+            self.stats.critical_reasons = "forcing_root"
         for depth in range(1, max_depth + 1):
             elapsed_before_iteration = int((perf_counter() - start) * 1_000)
             if (
                 self.time_manager_mode == "guarded"
                 and depth >= 3
                 and not self._can_finish_next_iteration(
-                    elapsed_before_iteration, budget.hard_ms, last_iteration_ms
+                    elapsed_before_iteration,
+                    critical_hard_ms if self.stats.critical_extension_used else budget.hard_ms,
+                    last_iteration_ms,
                 )
             ):
                 self.stats.next_iteration_skipped += 1
@@ -225,6 +268,7 @@ class SearchEngine:
             iteration_start = perf_counter()
             self.stats.iterations_started += 1
             try:
+                aspiration_failed = False
                 if depth == 1 or self.verify_root_scores:
                     result = self._root_search(board, depth, -INF, INF)
                 else:
@@ -232,9 +276,17 @@ class SearchEngine:
                     beta = min(INF, best_score + aspiration)
                     result = self._root_search(board, depth, alpha, beta)
                     if result.score <= alpha or result.score >= beta:
+                        aspiration_failed = True
                         result = self._root_search(board, depth, -INF, INF)
                 score, move, second_score = result.score, result.move, result.second_score
                 if move is not None:
+                    move_changed = previous_move is not None and move != previous_move
+                    score_swing = (
+                        0 if previous_score is None else abs(score - previous_score)
+                    )
+                    self.stats.maximum_score_swing = max(
+                        self.stats.maximum_score_swing, score_swing
+                    )
                     if not recent_distinct_moves or move != recent_distinct_moves[-1]:
                         recent_distinct_moves.append(move)
                         recent_distinct_moves = recent_distinct_moves[-3:]
@@ -248,10 +300,33 @@ class SearchEngine:
                     self.stats.root_scores_verified = self.verify_root_scores
                     self.stats.root_bound_gap = result.bound_gap
                     stable_iterations = stable_iterations + 1 if move == previous_move else 0
-                    if previous_move is not None and move != previous_move:
+                    if move_changed:
                         self.stats.best_move_changes += 1
                     previous_move = move
+                    previous_score = score
                     self.stats.stable_iterations = stable_iterations
+                    # PVS challenger scores are usually bounds, not exact values.  Treat a
+                    # narrow numerical gap as instability only in the explicit all-root
+                    # verification mode; otherwise it would open the reserve almost always.
+                    narrow_gap = (
+                        self.verify_root_scores
+                        and second_score > -INF
+                        and best_score - second_score <= 35
+                    )
+                    if self.critical_time_extension:
+                        if move_changed:
+                            extension_reasons.add("pv_change")
+                        if score_swing >= 80:
+                            extension_reasons.add("score_swing")
+                        if aspiration_failed:
+                            extension_reasons.add("aspiration_fail")
+                        if narrow_gap:
+                            extension_reasons.add("close_choices")
+                        if extension_reasons:
+                            self._hard_deadline = critical_hard_deadline
+                            self._move_deadline = critical_move_deadline
+                            self.stats.critical_extension_used = True
+                            self.stats.critical_reasons = ",".join(sorted(extension_reasons))
                 aspiration = min(300, aspiration + 8)
                 if abs(best_score) >= MATE - MAX_PLY:
                     self.stats.stop_reason = "mate"
@@ -430,14 +505,14 @@ class SearchEngine:
         self._hard_deadline = min(original_deadline, perf_counter() + cap_ms / 1_000.0)
         try:
             for candidate in candidates:
-                board.push(candidate.move)
+                self._push(board, candidate.move)
                 try:
                     candidate.score = -self._search(board, depth - 1, -INF, INF, 1, True)
                     candidate.upper_bound = candidate.score
                     candidate.exact = True
                     self.stats.challenger_verifications += 1
                 finally:
-                    board.pop()
+                    self._pop(board)
         except SearchTimeout:
             return False
         finally:
@@ -461,7 +536,7 @@ class SearchEngine:
         for index, move in enumerate(moves):
             alpha_before = alpha
             exact = index == 0 or self.verify_root_scores
-            board.push(move)
+            self._push(board, move)
             try:
                 if exact:
                     score = -self._search(board, depth - 1, -beta, -alpha, 1, True)
@@ -472,7 +547,7 @@ class SearchEngine:
                         score = -self._search(board, depth - 1, -beta, -alpha, 1, True)
                         exact = True
             finally:
-                board.pop()
+                self._pop(board)
             if not (alpha_before < score < beta or (alpha_before == -INF and beta == INF)):
                 exact = False
             upper_bound = score if exact or score <= alpha_before else INF
@@ -537,14 +612,14 @@ class SearchEngine:
             and static_score >= beta
             and self._has_non_pawn_material(board, board.turn)
         ):
-            board.push(chess.Move.null())
+            self._push(board, chess.Move.null())
             try:
                 reduction = self._selectivity.null_reduction(depth)
                 null_score = -self._search(
                     board, depth - 1 - reduction, -beta, -beta + 1, ply + 1, False
                 )
             finally:
-                board.pop()
+                self._pop(board)
             if null_score >= beta:
                 self.stats.cutoffs += 1
                 return null_score
@@ -565,7 +640,7 @@ class SearchEngine:
                 and static_score + self._selectivity.futility_margin <= alpha
             ):
                 continue
-            board.push(move)
+            self._push(board, move)
             try:
                 reduction = self._selectivity.lmr_reduction(depth, index, quiet, in_check)
                 if index == 0:
@@ -579,7 +654,7 @@ class SearchEngine:
                     if alpha < score < beta:
                         score = -self._search(board, depth - 1, -beta, -alpha, ply + 1, True)
             finally:
-                board.pop()
+                self._pop(board)
             if score > best_score:
                 best_score, best_move = score, move
             if score > alpha:
@@ -634,11 +709,11 @@ class SearchEngine:
                 victim_value = PIECE_VALUES[victim.piece_type] if victim is not None else 100
                 if stand_pat + victim_value + self._selectivity.delta_margin < alpha:
                     continue
-            board.push(move)
+            self._push(board, move)
             try:
                 score = -self._quiescence(board, -beta, -alpha, ply + 1, qdepth + 1)
             finally:
-                board.pop()
+                self._pop(board)
             if score >= beta:
                 return score
             alpha = max(alpha, score)
@@ -666,6 +741,18 @@ class SearchEngine:
     def _evaluate(self, board: chess.Board) -> int:
         """Evaluate from the side-to-move perspective through the selected backend."""
         return int(self.evaluator(board))
+
+    def _push(self, board: chess.Board, move: chess.Move) -> None:
+        """Advance the board and an optional incremental evaluator together."""
+        if self._incremental_evaluator is not None:
+            self._incremental_evaluator.push(board, move)
+        board.push(move)
+
+    def _pop(self, board: chess.Board) -> None:
+        """Restore the board and an optional incremental evaluator together."""
+        board.pop()
+        if self._incremental_evaluator is not None:
+            self._incremental_evaluator.pop()
 
     def _move_score(
         self, board: chess.Board, move: chess.Move, tt_move: chess.Move | None, ply: int

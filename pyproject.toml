@@ -16,6 +16,7 @@ package = false
 [tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["win-64"]
+conda-pypi-map = false
 
 [tool.pixi.dependencies]
 python = "3.12.*"
@@ -31,6 +32,22 @@ ruff = ">=0.14"
 
 [tool.pixi.pypi-options]
 extra-index-urls = ["https://download.pytorch.org/whl/cpu"]
+
+# Development-only GPU training environment. It is never included by the
+# submission packager and does not alter the fixed competition runtime.
+[tool.pixi.feature.train-cuda.dependencies]
+python = "3.12.*"
+
+[tool.pixi.feature.train-cuda.pypi-dependencies]
+chess = "==1.11.2"
+numpy = "==2.5.2"
+torch = { version = "==2.13.0", index = "https://download.pytorch.org/whl/cu130" }
+
+[tool.pixi.feature.train-cuda.pypi-options]
+extra-index-urls = ["https://download.pytorch.org/whl/cu130"]
+
+[tool.pixi.environments]
+train-cuda = { features = ["train-cuda"], no-default-feature = true }
 
 [tool.pixi.tasks]
 play = "python -m harness.play --white . --black baselines/greedy"
@@ -69,10 +86,13 @@ strict = true
 files = [
     "agent.py",
     "engine_aux.py",
+    "engine_compact.py",
     "engine_core.py",
     "engine_eval.py",
     "engine_experimental.py",
+    "engine_halfkp.py",
     "engine_neural.py",
     "engine_time.py",
+    "fast_search.py",
     "harness",
 ]
