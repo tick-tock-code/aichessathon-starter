@@ -1,11 +1,12 @@
 """The submission entrypoint. The platform imports this file and calls get_move."""
 
-import random
-
 import chess
+
+from fast_search import FastSearch, move_to_uci, position_from_board
 
 # Import time runs once per game, inside a 60 second budget, before your clock starts.
 # Load weights and build tables out here, not inside get_move.
+SEARCH = FastSearch()
 
 
 def get_move(fen: str, time_left_ms: int) -> str:
@@ -22,8 +23,10 @@ def get_move(fen: str, time_left_ms: int) -> str:
     during rated games and shown back to you in the validation log.
     """
     board = chess.Board(fen)
-
-    # Everything from here down is yours to replace. baselines/greedy searches one ply,
-    # baselines/minimax searches two. Neither is strong. Reading them is the fastest way
-    # to see the shape of a search, and beating them is the first real milestone.
-    return random.choice(list(board.legal_moves)).uci()
+    legal_moves = list(board.legal_moves)
+    if not legal_moves:
+        raise ValueError("get_move called for a terminal position")
+    candidate = move_to_uci(SEARCH.choose_move(position_from_board(board), time_left_ms))
+    if candidate not in {move.uci() for move in legal_moves}:
+        return legal_moves[0].uci()
+    return candidate
