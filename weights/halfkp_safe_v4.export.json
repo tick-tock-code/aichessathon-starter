@@ -1,0 +1,9 @@
+{
+  "feature_scale": 623235.7041220892,
+  "hidden_one_weight_scale": 459997.5413358603,
+  "hidden_one_bias_scale": 510089.2863543871,
+  "hidden_two_weight_scale": 178383.07297359806,
+  "hidden_two_bias_scale": 178092.74230373348,
+  "output_weight_scale": 180503.3119355619,
+  "output_bias_scale": 260981.48640501456
+}

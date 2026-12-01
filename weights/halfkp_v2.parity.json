@@ -1,0 +1,9 @@
+{
+  "rows": 10000,
+  "median_abs_cp": 0.2541007995605469,
+  "p99_abs_cp": 0.566775918006897,
+  "max_abs_cp": 0.91595458984375,
+  "mean_abs_cp": 0.2563764154911041,
+  "checkpoint_epoch": 4,
+  "weight_bytes": 18277625
+}

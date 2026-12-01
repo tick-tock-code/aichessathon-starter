@@ -1,0 +1,14 @@
+{
+  "export": {
+    "feature_scale": 16384.0,
+    "safety_lambda": 0.25,
+    "bytes": 23524485
+  },
+  "parity": {
+    "scalar_median_cp": 0.2538743019104004,
+    "scalar_p99_cp": 0.6913035535812381,
+    "mate_probability_median_abs": 3.434717655181885e-05,
+    "mate_probability_p99_abs": 0.0001776528358459473,
+    "rows": 5000
+  }
+}
